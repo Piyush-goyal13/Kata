@@ -19,9 +19,9 @@ export class BookingsController {
   book(
     @Param('id') eventId: string,
     @Req() req: any,
-    @Body() body: { tickets: number },
+    @Body() body: { tierId: string; tickets: number },
   ) {
-    return this.bookingsService.bookTickets(eventId, req.user.id, body.tickets);
+    return this.bookingsService.bookTickets(eventId, req.user.id, body.tierId, body.tickets);
   }
 
   @Get('bookings/me')

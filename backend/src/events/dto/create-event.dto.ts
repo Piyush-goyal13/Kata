@@ -3,17 +3,39 @@ import {
   IsNotEmpty,
   IsEnum,
   IsDateString,
+  IsOptional,
+  IsArray,
+  ValidateNested,
   IsNumber,
   IsInt,
-  IsOptional,
   Min,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export enum Category {
   CONCERT = 'CONCERT',
   CONFERENCE = 'CONFERENCE',
   SPORTS = 'SPORTS',
   THEATRE = 'THEATRE',
+}
+
+export enum TierName {
+  SILVER = 'SILVER',
+  GOLD = 'GOLD',
+  DIAMOND = 'DIAMOND',
+}
+
+export class SeatTierDto {
+  @IsEnum(TierName)
+  name: TierName;
+
+  @IsNumber()
+  @Min(0)
+  price: number;
+
+  @IsInt()
+  @Min(1)
+  totalSeats: number;
 }
 
 export class CreateEventDto {
@@ -39,11 +61,8 @@ export class CreateEventDto {
   @IsDateString()
   dateTime: Date;
 
-  @IsNumber()
-  @Min(0)
-  ticketPrice: number;
-
-  @IsInt()
-  @Min(0)
-  seatsAvailable: number;
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => SeatTierDto)
+  tiers: SeatTierDto[];
 }

@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
 import apiClient from '../api/client';
-import type { EventData } from './EventCard';
+import type { EventData, SeatTier } from './EventCard';
+
+interface BookingResponse {
+  booking: { id: string };
+  paymentUrl: string;
+}
 
 interface BookingModalProps {
   event: EventData;
@@ -9,129 +13,150 @@ interface BookingModalProps {
   onClose: () => void;
 }
 
-interface BookingResponse {
-  bookingId: string;
-  paymentUrl: string;
-}
+const tierOrder = { DIAMOND: 0, GOLD: 1, SILVER: 2 };
+const tierEmoji: Record<string, string> = {
+  DIAMOND: '💎',
+  GOLD: '🥇',
+  SILVER: '🥈',
+};
 
-export default function BookingModal({
-  event,
-  isOpen,
-  onClose,
-}: BookingModalProps) {
+export default function BookingModal({ event, isOpen, onClose }: BookingModalProps) {
+  const availableTiers = event.tiers
+    .filter((t) => t.availableSeats > 0)
+    .sort((a, b) => (tierOrder[a.name] ?? 9) - (tierOrder[b.name] ?? 9));
+
+  const [selectedTier, setSelectedTier] = useState<SeatTier | null>(
+    availableTiers[0] || null,
+  );
   const [tickets, setTickets] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   if (!isOpen) return null;
 
-  const price = Number(event.ticketPrice);
+  const price = selectedTier ? Number(selectedTier.price) : 0;
   const totalPrice = price * tickets;
+  const maxTickets = selectedTier ? selectedTier.availableSeats : 1;
 
-  async function handleSubmit(e: FormEvent) {
+  const handleTierChange = (tier: SeatTier) => {
+    setSelectedTier(tier);
+    setTickets(1);
+    setError('');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedTier) return;
+
     setLoading(true);
     setError('');
 
     try {
       const res = await apiClient.post<BookingResponse>(
         `/api/events/${event.id}/book`,
-        { tickets },
+        { tierId: selectedTier.id, tickets },
       );
       window.location.href = res.data.paymentUrl;
-    } catch (err: unknown) {
-      const axiosErr = err as {
-        response?: { data?: { error?: string } };
-      };
-      setError(
-        axiosErr.response?.data?.error ||
-          'Booking failed. Please try again.',
-      );
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Booking failed. Please try again.');
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleOverlayClick() {
-    if (!loading) {
-      onClose();
-    }
-  }
+  };
 
   return (
-    <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-      onClick={handleOverlayClick}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Book tickets"
-    >
-      <div
-        className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-lg font-bold text-gray-900 mb-1">
-          Book Tickets
-        </h3>
-        <p className="text-sm text-gray-600 mb-4">{event.name}</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6" onClick={(e) => e.stopPropagation()}>
+        <h2 className="text-xl font-bold text-gray-900 mb-1">{event.name}</h2>
+        <p className="text-sm text-gray-500 mb-4">
+          {event.venue}, {event.city} · {new Date(event.dateTime).toLocaleDateString()}
+        </p>
 
-        <div className="mb-4 flex items-center justify-between text-sm text-gray-700">
-          <span>Price per ticket</span>
-          <span className="font-semibold">₹{price.toFixed(2)}</span>
-        </div>
-
-        <div className="mb-4 flex items-center justify-between text-sm text-gray-700">
-          <span>Seats available</span>
-          <span className="font-semibold">{event.seatsAvailable}</span>
-        </div>
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm" role="alert">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
-          <label
-            htmlFor="ticket-count"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
-            Number of tickets
-          </label>
-          <input
-            id="ticket-count"
-            type="number"
-            min={1}
-            max={event.seatsAvailable}
-            value={tickets}
-            onChange={(e) => setTickets(Math.max(1, Number(e.target.value)))}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition mb-4"
-            disabled={loading}
-          />
-
-          <div className="mb-4 flex items-center justify-between text-base font-semibold text-gray-900">
-            <span>Total</span>
-            <span>₹{totalPrice.toFixed(2)}</span>
+          {/* Tier Selection */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Select Tier</label>
+            <div className="space-y-2">
+              {availableTiers.map((tier) => (
+                <label
+                  key={tier.id}
+                  className={`flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer transition ${
+                    selectedTier?.id === tier.id
+                      ? 'border-indigo-600 bg-indigo-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="tier"
+                      checked={selectedTier?.id === tier.id}
+                      onChange={() => handleTierChange(tier)}
+                      className="text-indigo-600"
+                    />
+                    <span className="font-medium text-gray-900">
+                      {tierEmoji[tier.name]} {tier.name}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-semibold text-gray-900">₹{Number(tier.price).toFixed(0)}</span>
+                    <span className="text-xs text-gray-400 ml-2">{tier.availableSeats} left</span>
+                  </div>
+                </label>
+              ))}
+            </div>
           </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700"
-            >
-              {error}
-            </div>
+          {/* Ticket Count */}
+          {selectedTier && (
+            <>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Number of Tickets
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={maxTickets}
+                  value={tickets}
+                  onChange={(e) => setTickets(Math.max(1, Math.min(maxTickets, parseInt(e.target.value) || 1)))}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                <div className="flex justify-between text-sm text-gray-600 mb-1">
+                  <span>{selectedTier.name} × {tickets}</span>
+                  <span>₹{price.toFixed(0)} each</span>
+                </div>
+                <div className="flex justify-between text-lg font-bold text-gray-900">
+                  <span>Total</span>
+                  <span>₹{totalPrice.toFixed(0)}</span>
+                </div>
+              </div>
+            </>
           )}
 
           <div className="flex gap-3">
             <button
               type="button"
               onClick={onClose}
-              disabled={loading}
-              className="flex-1 rounded-lg bg-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-300 transition disabled:opacity-50"
+              className="flex-1 bg-gray-200 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-300"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={loading}
-              className="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 transition disabled:opacity-50"
+              disabled={loading || !selectedTier}
+              className="flex-1 bg-indigo-600 text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50"
             >
-              {loading ? 'Booking…' : 'Confirm Booking'}
+              {loading ? 'Processing...' : `Pay ₹${totalPrice.toFixed(0)}`}
             </button>
           </div>
         </form>

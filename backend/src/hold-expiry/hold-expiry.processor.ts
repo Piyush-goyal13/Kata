@@ -29,9 +29,9 @@ export class HoldExpiryProcessor {
           data: { status: 'EXPIRED' },
         });
 
-        await tx.event.update({
-          where: { id: booking.eventId },
-          data: { seatsAvailable: { increment: booking.tickets } },
+        await tx.seatTier.update({
+          where: { id: booking.seatTierId },
+          data: { availableSeats: { increment: booking.tickets } },
         });
       }
     });

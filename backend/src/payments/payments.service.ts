@@ -17,7 +17,9 @@ export class PaymentsService {
       process.env.STRIPE_WEBHOOK_SECRET || 'whsec_test_placeholder';
   }
 
-  async createCheckoutSession(booking: Booking, event: Event): Promise<string> {
+  async createCheckoutSession(booking: Booking, event: any): Promise<string> {
+    const unitAmount = Number(event.ticketPrice) * 100;
+    const eventName = String(event.name);
     const session = await this.stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: [
@@ -25,9 +27,9 @@ export class PaymentsService {
           price_data: {
             currency: 'inr',
             product_data: {
-              name: event.name,
+              name: eventName,
             },
-            unit_amount: Number(event.ticketPrice) * 100,
+            unit_amount: unitAmount,
           },
           quantity: booking.tickets,
         },

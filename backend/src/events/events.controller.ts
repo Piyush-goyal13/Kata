@@ -59,6 +59,6 @@ export class EventsController {
   @Post(':id/add-seats')
   @Roles('ADMIN')
   addSeats(@Param('id') id: string, @Body() addSeatsDto: AddSeatsDto) {
-    return this.eventsService.addSeats(id, addSeatsDto.seats);
+    return this.eventsService.addSeats(id, addSeatsDto.tierId, addSeatsDto.seats);
   }
 }

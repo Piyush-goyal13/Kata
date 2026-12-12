@@ -18,8 +18,11 @@ const sampleEvent: EventData = {
   city: 'New York',
   category: 'CONCERT',
   dateTime: new Date(Date.now() + 86400000).toISOString(),
-  ticketPrice: 25,
-  seatsAvailable: 100,
+  tiers: [
+    { id: 'tier-silver', name: 'SILVER', price: '500', totalSeats: 100, availableSeats: 80 },
+    { id: 'tier-gold', name: 'GOLD', price: '1000', totalSeats: 50, availableSeats: 30 },
+    { id: 'tier-diamond', name: 'DIAMOND', price: '2000', totalSeats: 20, availableSeats: 10 },
+  ],
 };
 
 describe('BookingModal', () => {

@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -29,6 +26,12 @@ enum BookingStatus {
   EXPIRED
 }
 
+enum TierName {
+  SILVER
+  GOLD
+  DIAMOND
+}
+
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
@@ -42,28 +45,45 @@ model User {
 }
 
 model Event {
-  id             String    @id @default(uuid())
-  eventCode      String    @unique
-  name           String
-  venue          String
-  city           String
-  category       Category
-  dateTime       DateTime
-  ticketPrice    Decimal
-  seatsAvailable Int
-  bookings       Booking[]
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  id        String     @id @default(uuid())
+  eventCode String     @unique
+  name      String
+  venue     String
+  city      String
+  category  Category
+  dateTime  DateTime
+  tiers     SeatTier[]
+  bookings  Booking[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   @@index([city])
   @@index([category])
   @@index([dateTime])
 }
 
+model SeatTier {
+  id             String    @id @default(uuid())
+  eventId        String
+  name           TierName
+  price          Decimal
+  totalSeats     Int
+  availableSeats Int
+  event          Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([eventId, name])
+  @@index([eventId])
+}
+
 model Booking {
   id              String        @id @default(uuid())
   userId          String
   eventId         String
+  seatTierId      String
+  tierName        TierName
   tickets         Int
   totalPrice      Decimal
   status          BookingStatus @default(PENDING)
@@ -71,10 +91,12 @@ model Booking {
   holdExpiresAt   DateTime
   user            User          @relation(fields: [userId], references: [id])
   event           Event         @relation(fields: [eventId], references: [id])
+  seatTier        SeatTier      @relation(fields: [seatTierId], references: [id])
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@index([userId])
   @@index([eventId])
+  @@index([seatTierId])
   @@index([status, holdExpiresAt])
 }
