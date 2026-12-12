@@ -77,6 +77,10 @@ cp .env.example .env
 # Run database migration
 npx prisma migrate dev
 
+# Seed the admin user
+npm run seed
+# Creates: admin@eventbooking.com / admin123 (role: ADMIN)
+
 # Start the development server (port 3000)
 npm run start:dev
 ```
@@ -92,6 +96,14 @@ npm install
 # Start the dev server (port 5173)
 npm run dev
 ```
+
+### Default Accounts
+
+| Role  | Email                    | Password  |
+|-------|--------------------------|-----------|
+| Admin | admin@eventbooking.com   | admin123  |
+
+Regular users can register through the `/register` page.
 
 The frontend expects the backend at `http://localhost:3000`. Set `VITE_API_URL` in a `.env` file if your backend runs elsewhere.
 
