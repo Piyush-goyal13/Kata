@@ -82,7 +82,7 @@ export default function AdminEvents() {
       venue: form.venue,
       city: form.city,
       category: form.category,
-      dateTime: form.dateTime,
+      dateTime: new Date(form.dateTime).toISOString(),
       tiers,
     };
 
