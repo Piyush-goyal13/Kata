@@ -1,6 +1,6 @@
 import { Process, Processor } from '@nestjs/bull';
 import { Logger } from '@nestjs/common';
-import { Job } from 'bull';
+import * as Bull from 'bull';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Processor('hold-expiry')
@@ -10,7 +10,7 @@ export class HoldExpiryProcessor {
   constructor(private readonly prisma: PrismaService) {}
 
   @Process()
-  async handleExpiry(job: Job): Promise<void> {
+  async handleExpiry(job: Bull.Job): Promise<void> {
     const expiredBookings = await this.prisma.booking.findMany({
       where: {
         status: 'PENDING',

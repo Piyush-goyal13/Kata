@@ -1,7 +1,7 @@
 import { BullModule } from '@nestjs/bull';
 import { Module, OnModuleInit } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
+import * as Bull from 'bull';
 import { HoldExpiryProcessor } from './hold-expiry.processor.js';
 
 @Module({
@@ -9,7 +9,7 @@ import { HoldExpiryProcessor } from './hold-expiry.processor.js';
   providers: [HoldExpiryProcessor],
 })
 export class HoldExpiryModule implements OnModuleInit {
-  constructor(@InjectQueue('hold-expiry') private readonly queue: Queue) {}
+  constructor(@InjectQueue('hold-expiry') private readonly queue: Bull.Queue) {}
 
   async onModuleInit(): Promise<void> {
     await this.queue.add(
