@@ -159,7 +159,7 @@ npm test          # Run all component and unit tests
 - **Spec generation** — Requirements, design docs, and implementation task plans were authored collaboratively with Kiro's spec workflow. Each feature started with acceptance criteria and technical design before any code was written.
 - **TDD test writing** — Tests were written first following Red-Green-Refactor. Kiro helped generate test scaffolds targeting specific acceptance criteria, including property-based tests with fast-check for seat inventory invariants and price calculations.
 - **Implementation** — Code was implemented task-by-task against the spec. Kiro translated requirements into NestJS modules, React pages, Prisma models, and Stripe integrations while following the project's established patterns.
-- **Code review** — Kiro provided feedback on concurrency safety, error handling, and responsive design as each module was built.
+
 
 ### Reflection
 
