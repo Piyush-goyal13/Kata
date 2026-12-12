@@ -38,7 +38,7 @@ export default function AdminDashboard() {
   }
 
   const kpiCards = [
-    { label: 'Total Revenue', value: `$${stats.totalRevenue.toLocaleString()}`, color: 'bg-green-500', icon: '💰' },
+    { label: 'Total Revenue', value: `₹${stats.totalRevenue.toLocaleString()}`, color: 'bg-green-500', icon: '💰' },
     { label: 'Tickets Sold', value: stats.ticketsSold.toLocaleString(), color: 'bg-blue-500', icon: '🎫' },
     { label: 'Active Events', value: stats.activeEvents.toLocaleString(), color: 'bg-purple-500', icon: '🎭' },
     { label: 'Total Users', value: stats.totalUsers.toLocaleString(), color: 'bg-orange-500', icon: '👥' },
@@ -110,7 +110,7 @@ export default function AdminDashboard() {
                     <td className="px-6 py-4 text-sm text-gray-900">{booking.event.name}</td>
                     <td className="px-6 py-4 text-sm text-gray-900">{booking.tickets}</td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                      ${Number(booking.totalPrice).toFixed(2)}
+                      ₹{Number(booking.totalPrice).toFixed(2)}
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusColor[booking.status] || ''}`}>

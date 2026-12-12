@@ -91,7 +91,7 @@ export default function EventCard({ event, onBook }: EventCardProps) {
         {/* Price and seats */}
         <div className="mt-3 flex items-center justify-between">
           <span className="text-lg font-semibold text-gray-900">
-            ${price.toFixed(2)}
+            ₹{price.toFixed(2)}
           </span>
           <span
             className={`text-sm font-medium ${isSoldOut ? 'text-red-600' : 'text-gray-500'}`}

@@ -134,7 +134,7 @@ function BookingCard({ booking, onCancel, onPayNow, cancelling }: BookingCardPro
             {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
           </span>
           <span className="text-lg font-semibold text-gray-900">
-            ${Number(booking.totalPrice).toFixed(2)}
+            ₹{Number(booking.totalPrice).toFixed(2)}
           </span>
         </div>
 

@@ -421,7 +421,7 @@ export default function AdminPage() {
                     htmlFor="create-ticketPrice"
                     className="block text-sm font-medium text-gray-700 mb-1"
                   >
-                    Ticket Price ($)
+                    Ticket Price (₹)
                   </label>
                   <input
                     id="create-ticketPrice"
@@ -644,7 +644,7 @@ export default function AdminPage() {
                               htmlFor={`edit-ticketPrice-${event.id}`}
                               className="block text-sm font-medium text-gray-700 mb-1"
                             >
-                              Ticket Price ($)
+                              Ticket Price (₹)
                             </label>
                             <input
                               id={`edit-ticketPrice-${event.id}`}
@@ -716,7 +716,7 @@ export default function AdminPage() {
                           <p className="text-sm text-gray-500">
                             {event.category} &middot;{' '}
                             {new Date(event.dateTime).toLocaleDateString()}{' '}
-                            &middot; ${Number(event.ticketPrice).toFixed(2)}{' '}
+                            &middot; ₹{Number(event.ticketPrice).toFixed(2)}{' '}
                             &middot; {event.seatsAvailable} seats
                           </p>
                         </div>

@@ -77,7 +77,7 @@ export default function BookingModal({
 
         <div className="mb-4 flex items-center justify-between text-sm text-gray-700">
           <span>Price per ticket</span>
-          <span className="font-semibold">${price.toFixed(2)}</span>
+          <span className="font-semibold">₹{price.toFixed(2)}</span>
         </div>
 
         <div className="mb-4 flex items-center justify-between text-sm text-gray-700">
@@ -105,7 +105,7 @@ export default function BookingModal({
 
           <div className="mb-4 flex items-center justify-between text-base font-semibold text-gray-900">
             <span>Total</span>
-            <span>${totalPrice.toFixed(2)}</span>
+            <span>₹{totalPrice.toFixed(2)}</span>
           </div>
 
           {error && (

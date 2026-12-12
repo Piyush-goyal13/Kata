@@ -23,7 +23,7 @@ export class PaymentsService {
       line_items: [
         {
           price_data: {
-            currency: 'usd',
+            currency: 'inr',
             product_data: {
               name: event.name,
             },

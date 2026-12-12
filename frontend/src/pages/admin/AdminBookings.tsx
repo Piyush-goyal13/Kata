@@ -118,7 +118,7 @@ export default function AdminBookings() {
                       <p className="text-xs text-gray-500">{booking.event.venue}</p>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-900">{booking.tickets}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">${Number(booking.totalPrice).toFixed(2)}</td>
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900">₹{Number(booking.totalPrice).toFixed(2)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusColor[booking.status] || ''}`}>
                         {booking.status}
