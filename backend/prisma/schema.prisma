@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          Role      @default(USER)
+  preferredCity String?
+  bookings      Booking[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Event {
+  id             String    @id @default(uuid())
+  eventCode      String    @unique
+  name           String
+  venue          String
+  city           String
+  category       Category
+  dateTime       DateTime
+  ticketPrice    Decimal
+  seatsAvailable Int
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([city])
+  @@index([category])
+  @@index([dateTime])
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  userId          String
+  eventId         String
+  tickets         Int
+  totalPrice      Decimal
+  status          BookingStatus @default(PENDING)
+  stripeSessionId String?
+  holdExpiresAt   DateTime
+  user            User          @relation(fields: [userId], references: [id])
+  event           Event         @relation(fields: [eventId], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([eventId])
+  @@index([status, holdExpiresAt])
+}

@@ -1,0 +1,15 @@
+{
+  "name": "event-ticket-booking",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Full-stack Event Ticket Booking System with NestJS backend and React frontend",
+  "scripts": {
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build:backend": "npm run build --prefix backend",
+    "build:frontend": "npm run build --prefix frontend",
+    "test:backend": "npm run test --prefix backend",
+    "test:frontend": "npm run test --prefix frontend",
+    "install:all": "npm install --prefix backend && npm install --prefix frontend"
+  }
+}
