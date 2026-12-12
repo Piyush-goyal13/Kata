@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
 import { EventsModule } from './events/events.module.js';
@@ -19,6 +20,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
       },
     }),
     AuthModule,
+    AdminModule,
     EventsModule,
     BookingsModule,
     PaymentsModule,

@@ -5,6 +5,7 @@ import {
   IsDateString,
   IsNumber,
   IsInt,
+  IsOptional,
   Min,
 } from 'class-validator';
 
@@ -17,8 +18,8 @@ export enum Category {
 
 export class CreateEventDto {
   @IsString()
-  @IsNotEmpty()
-  eventCode: string;
+  @IsOptional()
+  eventCode?: string;
 
   @IsString()
   @IsNotEmpty()

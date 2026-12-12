@@ -9,13 +9,18 @@ import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 import { SearchEventDto } from './dto/search-event.dto.js';
 
+import { randomBytes } from 'crypto';
+
 @Injectable()
 export class EventsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private generateEventCode(): string {
+    return 'EVT-' + randomBytes(4).toString('hex').toUpperCase();
+  }
+
   async create(dto: CreateEventDto) {
     const requiredFields = [
-      'eventCode',
       'name',
       'venue',
       'city',
@@ -31,15 +36,26 @@ export class EventsService {
       }
     }
 
-    const existing = await this.prisma.event.findUnique({
-      where: { eventCode: dto.eventCode },
-    });
-
-    if (existing) {
-      throw new ConflictException('Event code already exists');
+    // Auto-generate a unique event code
+    let eventCode = dto.eventCode || this.generateEventCode();
+    let attempts = 0;
+    while (attempts < 5) {
+      const existing = await this.prisma.event.findUnique({
+        where: { eventCode },
+      });
+      if (!existing) break;
+      if (dto.eventCode) {
+        // Admin provided a specific code that's taken
+        throw new ConflictException('Event code already exists');
+      }
+      // Auto-generated code collided, try again
+      eventCode = this.generateEventCode();
+      attempts++;
     }
 
-    return this.prisma.event.create({ data: dto });
+    return this.prisma.event.create({
+      data: { ...dto, eventCode },
+    });
   }
 
   async findUpcoming() {
