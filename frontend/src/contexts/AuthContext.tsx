@@ -33,7 +33,7 @@ interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<string>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
   updatePreferredCity: (city: string) => Promise<void>;
@@ -106,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(TOKEN_KEY, jwt);
     setToken(jwt);
     setUser(userFromPayload(payload));
+    return payload.role as string;
   }, []);
 
   const register = useCallback(
