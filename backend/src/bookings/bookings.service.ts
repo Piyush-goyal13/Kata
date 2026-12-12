@@ -6,12 +6,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PaymentsService } from '../payments/payments.service.js';
 
 const HOLD_DURATION_MS = Number(process.env.HOLD_DURATION_MS) || 600_000; // 10 minutes
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly paymentsService: PaymentsService,
+  ) {}
 
   async bookTickets(eventId: string, userId: string, tickets: number) {
     if (!Number.isInteger(tickets) || tickets < 1) {
@@ -20,21 +24,21 @@ export class BookingsService {
       );
     }
 
-    return this.prisma.$transaction(async (tx: any) => {
+    const { booking, event } = await this.prisma.$transaction(async (tx: any) => {
       // Lock the event row to prevent concurrent overselling
-      const [event] = await tx.$queryRaw`
+      const [evt] = await tx.$queryRaw`
         SELECT * FROM "Event" WHERE id = ${eventId} FOR UPDATE
       `;
 
-      if (!event) {
+      if (!evt) {
         throw new NotFoundException('Event not found');
       }
 
-      if (new Date(event.dateTime) <= new Date()) {
+      if (new Date(evt.dateTime) <= new Date()) {
         throw new ConflictException('Cannot book a past event');
       }
 
-      if (event.seatsAvailable < tickets) {
+      if (evt.seatsAvailable < tickets) {
         throw new ConflictException('Not enough seats available');
       }
 
@@ -45,19 +49,24 @@ export class BookingsService {
       });
 
       // Create booking
-      const booking = await tx.booking.create({
+      const bk = await tx.booking.create({
         data: {
           userId,
           eventId,
           tickets,
-          totalPrice: Number(event.ticketPrice) * tickets,
+          totalPrice: Number(evt.ticketPrice) * tickets,
           status: 'PENDING',
           holdExpiresAt: new Date(Date.now() + HOLD_DURATION_MS),
         },
       });
 
-      return booking;
+      return { booking: bk, event: evt };
     });
+
+    // Create Stripe Checkout Session and return payment URL
+    const paymentUrl = await this.paymentsService.createCheckoutSession(booking, event);
+
+    return { booking, paymentUrl };
   }
 
   async findUserBookings(userId: string) {

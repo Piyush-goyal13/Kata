@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PaymentsService } from '../payments/payments.service.js';
 
 describe('BookingsService', () => {
   let bookingsService: BookingsService;
@@ -30,6 +31,10 @@ describe('BookingsService', () => {
     };
   };
 
+  let paymentsService: {
+    createCheckoutSession: ReturnType<typeof vi.fn>;
+  };
+
   beforeEach(async () => {
     txClient = {
       $queryRaw: vi.fn(),
@@ -49,10 +54,15 @@ describe('BookingsService', () => {
       },
     };
 
+    paymentsService = {
+      createCheckoutSession: vi.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BookingsService,
         { provide: PrismaService, useValue: prisma },
+        { provide: PaymentsService, useValue: paymentsService },
       ],
     }).compile();
 
@@ -115,14 +125,16 @@ describe('BookingsService', () => {
         totalPrice: 100,
         status: 'PENDING',
       });
+      const paymentUrl = 'https://checkout.stripe.com/session-123';
 
       txClient.$queryRaw.mockResolvedValue([event]);
       txClient.event.update.mockResolvedValue({ ...event, seatsAvailable: 98 });
       txClient.booking.create.mockResolvedValue(expectedBooking);
+      paymentsService.createCheckoutSession.mockResolvedValue(paymentUrl);
 
       const result = await bookingsService.bookTickets(eventId, userId, 2);
 
-      expect(result).toEqual(expectedBooking);
+      expect(result).toEqual({ booking: expectedBooking, paymentUrl });
 
       // Verify seat decrement
       expect(txClient.event.update).toHaveBeenCalledWith(
@@ -144,6 +156,12 @@ describe('BookingsService', () => {
             holdExpiresAt: expect.any(Date),
           }),
         }),
+      );
+
+      // Verify createCheckoutSession was called with the booking and event
+      expect(paymentsService.createCheckoutSession).toHaveBeenCalledWith(
+        expectedBooking,
+        event,
       );
     });
 

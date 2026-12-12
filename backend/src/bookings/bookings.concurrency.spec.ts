@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ConflictException } from '@nestjs/common';
 import { BookingsService } from './bookings.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PaymentsService } from '../payments/payments.service.js';
 
 /**
  * Concurrency Test: Parallel Booking Requests
@@ -110,6 +111,12 @@ describe('BookingsService – Concurrency (Requirement 9.7)', () => {
       providers: [
         BookingsService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: PaymentsService,
+          useValue: {
+            createCheckoutSession: vi.fn().mockResolvedValue('https://checkout.stripe.com/mock'),
+          },
+        },
       ],
     }).compile();
 
