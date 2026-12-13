@@ -9,7 +9,7 @@ A full-stack event ticket booking platform built with NestJS and React. Users ca
 | Backend      | NestJS (TypeScript), Passport JWT       |
 | Frontend     | React 19, Vite, Tailwind CSS v4         |
 | Database     | PostgreSQL with Prisma ORM              |
-| Payments     | Stripe Checkout + Webhooks              |
+| Payments     | Razorpay Checkout + Webhooks          |
 | Background   | Bull + Redis (seat-hold expiry)         |
 | Testing      | Vitest, fast-check (property-based)     |
 
@@ -60,7 +60,7 @@ kata/
 - **Node.js** >= 18
 - **PostgreSQL** running locally (default port 5432)
 - **Redis** running locally (default port 6379)
-- **Stripe account** for payment integration (test keys work fine)
+- **Razorpay account** (optional) — for real payments. Without it, the app uses simulated payments that auto-confirm bookings.
 
 ### Backend Setup
 
@@ -72,7 +72,8 @@ npm install
 
 # Configure environment variables
 cp .env.example .env
-# Edit .env with your PostgreSQL connection string, JWT secret, and Stripe keys
+# Edit .env with your PostgreSQL connection string and JWT secret
+# For real payments, add your Razorpay test keys (see Payment Setup below)
 
 # Run database migration
 npx prisma migrate dev
@@ -84,6 +85,26 @@ npm run seed
 # Start the development server (port 3000)
 npm run start:dev
 ```
+
+### Payment Setup (Razorpay)
+
+The app works in two modes:
+
+**Simulated mode (default)** — No Razorpay keys needed. Bookings are auto-confirmed instantly. Good for quick testing.
+
+**Real Razorpay mode** — Add your test keys to `backend/.env`:
+
+```bash
+RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxxxx
+RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxxxxx
+```
+
+To get test keys:
+1. Create a free account at [razorpay.com](https://razorpay.com)
+2. Go to Settings → API Keys → Generate Test Key
+3. Copy the Key ID and Key Secret to your `.env`
+
+With real keys, users see the Razorpay checkout popup, can pay with test cards (e.g., `4111 1111 1111 1111`), and the booking confirms after signature verification.
 
 ### Frontend Setup
 
@@ -141,7 +162,8 @@ The frontend expects the backend at `http://localhost:3000`. Set `VITE_API_URL` 
 
 | Method | Endpoint                | Auth              | Description                       |
 |--------|-------------------------|-------------------|-----------------------------------|
-| POST   | `/api/payments/webhook` | Stripe signature  | Handle Stripe payment webhooks    |
+| POST   | `/api/payments/verify`  | JWT               | Verify Razorpay payment signature |
+| POST   | `/api/payments/webhook` | Razorpay signature | Handle Razorpay payment webhooks  |
 
 ## Running Tests
 
