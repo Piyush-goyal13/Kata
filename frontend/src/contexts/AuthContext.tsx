@@ -33,6 +33,7 @@ interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  loading: boolean;
   login: (email: string, password: string) => Promise<string>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
@@ -76,6 +77,7 @@ const TOKEN_KEY = 'auth_token';
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   // Restore session from localStorage on mount
   useEffect(() => {
@@ -93,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(TOKEN_KEY);
       }
     }
+    setLoading(false);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
@@ -150,6 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         isAuthenticated,
         isAdmin,
+        loading,
         login,
         register,
         logout,
