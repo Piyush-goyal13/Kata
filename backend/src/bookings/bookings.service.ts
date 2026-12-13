@@ -64,12 +64,12 @@ export class BookingsService {
       return { booking: bk, event: evt, tier: tierRow };
     });
 
-    const paymentUrl = await this.paymentsService.createCheckoutSession(
+    const paymentData = await this.paymentsService.createOrder(
       booking,
       { ...event, ticketPrice: tier.price, name: `${event.name} (${tier.name})` },
     );
 
-    return { booking, paymentUrl };
+    return { booking, ...paymentData };
   }
 
   async findUserBookings(userId: string) {

@@ -4,7 +4,13 @@ import type { EventData, SeatTier } from './EventCard';
 
 interface BookingResponse {
   booking: { id: string };
-  paymentUrl: string;
+  simulated?: boolean;
+  redirectUrl?: string;
+  orderId?: string;
+  amount?: number;
+  currency?: string;
+  keyId?: string;
+  bookingId?: string;
 }
 
 interface BookingModalProps {
@@ -56,7 +62,40 @@ export default function BookingModal({ event, isOpen, onClose }: BookingModalPro
         `/api/events/${event.id}/book`,
         { tierId: selectedTier.id, tickets },
       );
-      window.location.href = res.data.paymentUrl;
+
+      const data = res.data;
+
+      if (data.simulated || data.redirectUrl) {
+        // Simulated payment — redirect to success
+        window.location.href = data.redirectUrl || '/payment/success';
+        return;
+      }
+
+      // Open Razorpay checkout popup
+      const options = {
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: event.name,
+        description: `${selectedTier.name} × ${tickets} tickets`,
+        order_id: data.orderId,
+        handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          try {
+            await apiClient.post('/api/payments/verify', response);
+            window.location.href = `/payment/success?booking_id=${data.bookingId}`;
+          } catch {
+            setError('Payment verification failed. Contact support.');
+          }
+        },
+        modal: {
+          ondismiss: () => setLoading(false),
+        },
+        theme: { color: '#4F46E5' },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.open();
+      return; // Don't set loading false — Razorpay popup handles it
     } catch (err: any) {
       setError(err.response?.data?.message || 'Booking failed. Please try again.');
     } finally {
