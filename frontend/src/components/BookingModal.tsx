@@ -76,9 +76,14 @@ export default function BookingModal({ event, isOpen, onClose }: BookingModalPro
         key: data.keyId,
         amount: data.amount,
         currency: data.currency,
-        name: event.name,
-        description: `${selectedTier.name} × ${tickets} tickets`,
+        name: 'EventBook',
+        description: `${event.name} — ${selectedTier.name} × ${tickets}`,
         order_id: data.orderId,
+        prefill: {
+          name: 'Test User',
+          email: 'test@example.com',
+          contact: '9999999999',
+        },
         handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             await apiClient.post('/api/payments/verify', response);
